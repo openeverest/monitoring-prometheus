@@ -297,6 +297,9 @@ func TestReconcileAppliesPodMonitorsAndReportsConfigured(t *testing.T) {
 func TestReconcileReportsWhyNothingIsConfigured(t *testing.T) {
 	t.Parallel()
 
+	tlsDestination := testDestination("")
+	tlsDestination.Spec.TLS = &common.TLSConfig{}
+
 	noPodMonitorCRD := &interceptor.Funcs{
 		Apply: func(context.Context, client.WithWatch, runtime.ApplyConfiguration, ...client.ApplyOption) error {
 			return &meta.NoKindMatchError{GroupKind: schema.GroupKind{Group: "monitoring.coreos.com", Kind: "PodMonitor"}, SearchedVersions: []string{"v1"}}
@@ -318,6 +321,15 @@ func TestReconcileReportsWhyNothingIsConfigured(t *testing.T) {
 		wantMessage string
 		wantRequeue bool
 	}{
+		{
+			name:        "unsupported destination TLS",
+			binding:     acceptedBinding(),
+			destination: tlsDestination,
+			instance:    testInstance(engineEndpoint()),
+			wantStatus:  metav1.ConditionFalse,
+			wantReason:  monitoringv1alpha1.ReasonRenderFailed,
+			wantMessage: "MonitoringDestination prom: spec.tls is not used by the prometheus class",
+		},
 		{
 			name:        "invalid destination parameters",
 			binding:     acceptedBinding(),

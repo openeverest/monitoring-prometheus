@@ -122,7 +122,7 @@ func (r *destinationReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	if err != nil || !owned {
 		return ctrl.Result{}, err
 	}
-	params, err := decodeParameters(dst.Spec.Parameters)
+	params, err := parametersForDestination(dst)
 	if err != nil {
 		return ctrl.Result{}, r.cc.SetDestinationReady(ctx, dst, monitoringv1alpha1.ReasonReadyInvalidParameters, err.Error(), "")
 	}
