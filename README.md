@@ -188,6 +188,10 @@ none of the PodMonitors. Any other parameter is rejected: OpenEverest reports th
 `authentication`: it defaults to the class's only mode, `Anonymous`, because Prometheus scrapes
 the pods directly.
 
+Leave `spec.tls` unset on the destination. The controller uses the TLS settings
+published by each metrics endpoint. A destination with `spec.tls` set reports
+`Ready=False` with reason `InvalidParameters`.
+
 ```bash
 kubectl get mdest prometheus
 ```
