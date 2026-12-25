@@ -29,6 +29,7 @@ component, which the Prometheus you already run picks up through its `podMonitor
 
 | monitoring-prometheus | OpenEverest | Prometheus Operator |
 |---|---|---|
+| `0.2.x` | `2.0.0-alpha.2` | `v0.79` or later |
 | `0.1.x` | `2.0.0-dev.5` | `v0.79` or later |
 
 The chart and its `MonitoringClass` carry the annotation `openeverest.io/contract-version`, the
