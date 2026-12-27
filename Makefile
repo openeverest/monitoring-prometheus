@@ -18,8 +18,8 @@ GOLANGCI_LINT_VERSION ?= v2.14.0
 
 # CRDs of the openeverest core version pinned in go.mod, for the integration
 # tests.
-OPENEVEREST_MODULE = github.com/openeverest/openeverest/v2
-OPENEVEREST_CRDS = $$(go list -m -f '{{.Dir}}' $(OPENEVEREST_MODULE))/config/crd/bases
+OPENEVEREST_MODULE = github.com/openeverest/openeverest/api/v2
+OPENEVEREST_CRDS = $$(go list -m -f '{{.Dir}}' $(OPENEVEREST_MODULE))/crds
 # Prometheus Operator release whose PodMonitor CRD the integration tests install.
 PROMETHEUS_OPERATOR_VERSION ?= v0.94.2
 PODMONITOR_CRD = https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/$(PROMETHEUS_OPERATOR_VERSION)/example/prometheus-operator-crd/monitoring.coreos.com_podmonitors.yaml
