@@ -27,6 +27,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
+	common "github.com/openeverest/openeverest/v2/api/common/v1alpha1"
 	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
 	monitoringv1alpha1 "github.com/openeverest/openeverest/v2/api/monitoring/v1alpha1"
 	"github.com/openeverest/openeverest/v2/contract/monitoring"
@@ -99,6 +100,7 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 		name       string
 		className  string
 		parameters string
+		tls        *common.TLSConfig
 		want       *metav1.Condition
 	}{
 		{
@@ -111,6 +113,15 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 			name:      "no parameters",
 			className: "prometheus",
 			want:      &metav1.Condition{Status: metav1.ConditionTrue, Reason: string(monitoringv1alpha1.ReasonReady), Message: "PodMonitors are labelled {}"},
+		},
+		{
+			name:      "unsupported destination TLS",
+			className: "prometheus",
+			tls:       &common.TLSConfig{InsecureSkipVerify: true},
+			want: &metav1.Condition{
+				Status: metav1.ConditionFalse, Reason: string(monitoringv1alpha1.ReasonReadyInvalidParameters),
+				Message: "spec.tls is not used by the prometheus class",
+			},
 		},
 		{
 			name:       "parameters that cannot be rendered",
@@ -138,6 +149,7 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 			ctx := t.Context()
 			destination := testDestination(tt.parameters)
 			destination.Spec.ClassRef.Name = tt.className
+			destination.Spec.TLS = tt.tls
 			c := newFakeClient(t, nil, testClass(), otherControllerClass(), destination)
 			r := &destinationReconciler{client: c, cc: testController(c)}
 

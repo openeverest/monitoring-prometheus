@@ -42,6 +42,30 @@ spec:
         - assert:
             file: 10-assert.yaml
 
+    - name: reject-destination-tls-and-recover
+      try:
+        - script:
+            content: |
+              kubectl -n $NAMESPACE patch monitoringdestination/prom --type merge \
+                --patch '{"spec":{"tls":{"insecureSkipVerify":true}}}'
+        - assert:
+            resource:
+              apiVersion: monitoring.openeverest.io/v1alpha1
+              kind: MonitoringDestination
+              metadata:
+                name: prom
+              status:
+                (conditions[?type == 'Ready']):
+                  - status: "False"
+                    reason: InvalidParameters
+                    message: spec.tls is not used by the prometheus class
+        - script:
+            content: |
+              kubectl -n $NAMESPACE patch monitoringdestination/prom --type merge \
+                --patch '{"spec":{"tls":null}}'
+        - assert:
+            file: 10-assert.yaml
+
     - name: binding-accepted
       try:
         # Stand in for core's binding controller.

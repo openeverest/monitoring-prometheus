@@ -51,6 +51,14 @@ type destinationParameters struct {
 	Interval string `json:"interval,omitempty"`
 }
 
+// Scrape TLS comes from each metrics endpoint, not the destination.
+func parametersForDestination(dst *monitoringv1alpha1.MonitoringDestination) (destinationParameters, error) {
+	if dst.Spec.TLS != nil {
+		return destinationParameters{}, errors.New("spec.tls is not used by the prometheus class")
+	}
+	return decodeParameters(dst.Spec.Parameters)
+}
+
 func decodeParameters(raw *runtime.RawExtension) (destinationParameters, error) {
 	p := destinationParameters{}
 	if raw == nil || len(raw.Raw) == 0 {

@@ -91,7 +91,7 @@ func (r *bindingReconciler) render(ctx context.Context, b *monitoringv1alpha1.Mo
 	if err != nil {
 		return "", "", err
 	}
-	params, err := decodeParameters(dst.Spec.Parameters)
+	params, err := parametersForDestination(dst)
 	if err != nil {
 		return monitoringv1alpha1.ReasonRenderFailed, fmt.Sprintf("MonitoringDestination %s: %v", dst.Name, err), nil
 	}
