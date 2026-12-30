@@ -95,7 +95,7 @@ The chart is published as an OCI artifact to GitHub Container Registry:
 ```bash
 helm install monitoring-prometheus \
   oci://ghcr.io/openeverest/charts/monitoring-prometheus \
-  -n everest-system
+  -n openeverest-system
 ```
 
 Check that the class is claimed:
@@ -108,8 +108,8 @@ Upgrade and uninstall:
 
 ```bash
 helm upgrade monitoring-prometheus \
-  oci://ghcr.io/openeverest/charts/monitoring-prometheus -n everest-system
-helm uninstall monitoring-prometheus -n everest-system
+  oci://ghcr.io/openeverest/charts/monitoring-prometheus -n openeverest-system
+helm uninstall monitoring-prometheus -n openeverest-system
 ```
 
 Uninstalling removes the class and the controller. Existing `PodMonitor`s stay until their
@@ -159,7 +159,7 @@ every namespace; use that label below.
 In the namespace of the Instances to monitor:
 
 ```yaml
-apiVersion: monitoring.openeverest.io/v1alpha1
+apiVersion: monitoring.openeverest.io/v1
 kind: MonitoringDestination
 metadata:
   name: prometheus
@@ -196,7 +196,7 @@ bindings report `RenderFailed`.
 ### 3. Send an Instance's metrics there
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders
@@ -241,7 +241,7 @@ namespace, and the Prometheus Operator logs for rejected PodMonitors.
 Controller logs:
 
 ```bash
-kubectl logs -n everest-system deploy/monitoring-prometheus -f
+kubectl logs -n openeverest-system deploy/monitoring-prometheus -f
 ```
 
 ## Development

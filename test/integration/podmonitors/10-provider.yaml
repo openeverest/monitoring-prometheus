@@ -1,6 +1,6 @@
 # The monitoring contract a provider declares. The controller reads only the
 # sources the Instance publishes; the Provider is here for completeness.
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Provider
 metadata:
   name: monitoring-prometheus-it

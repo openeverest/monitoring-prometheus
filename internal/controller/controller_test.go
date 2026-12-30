@@ -28,8 +28,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	"github.com/openeverest/openeverest/api/v2/contract/monitoring"
-	corev1alpha1 "github.com/openeverest/openeverest/api/v2/core/v1alpha1"
-	monitoringv1alpha1 "github.com/openeverest/openeverest/api/v2/monitoring/v1alpha1"
+	oecorev1 "github.com/openeverest/openeverest/api/v2/core/v1"
+	monitoringv1 "github.com/openeverest/openeverest/api/v2/monitoring/v1"
 )
 
 func TestClassReconcilerClaimsOurClass(t *testing.T) {
@@ -46,7 +46,7 @@ func TestClassReconcilerClaimsOurClass(t *testing.T) {
 			className:      "prometheus",
 			controllerName: testControllerName,
 			want: &metav1.Condition{
-				Status: metav1.ConditionTrue, Reason: monitoringv1alpha1.ReasonAccepted, Message: "claimed by " + testControllerName, ObservedGeneration: 1,
+				Status: metav1.ConditionTrue, Reason: monitoringv1.ReasonAccepted, Message: "claimed by " + testControllerName, ObservedGeneration: 1,
 			},
 		},
 		{
@@ -54,7 +54,7 @@ func TestClassReconcilerClaimsOurClass(t *testing.T) {
 			className:      "prometheus-b",
 			controllerName: testControllerName,
 			want: &metav1.Condition{
-				Status: metav1.ConditionTrue, Reason: monitoringv1alpha1.ReasonAccepted, Message: "claimed by " + testControllerName, ObservedGeneration: 1,
+				Status: metav1.ConditionTrue, Reason: monitoringv1.ReasonAccepted, Message: "claimed by " + testControllerName, ObservedGeneration: 1,
 			},
 		},
 		{
@@ -76,9 +76,9 @@ func TestClassReconcilerClaimsOurClass(t *testing.T) {
 			_, err := r.Reconcile(ctx, ctrl.Request{NamespacedName: client.ObjectKey{Name: tt.className}})
 			require.NoError(t, err)
 
-			got := &monitoringv1alpha1.MonitoringClass{}
+			got := &monitoringv1.MonitoringClass{}
 			require.NoError(t, c.Get(ctx, client.ObjectKey{Name: tt.className}, got))
-			accepted := meta.FindStatusCondition(got.Status.Conditions, monitoringv1alpha1.MonitoringClassConditionAccepted)
+			accepted := meta.FindStatusCondition(got.Status.Conditions, monitoringv1.MonitoringClassConditionAccepted)
 			if tt.want == nil {
 				assert.Nil(t, accepted)
 				return
@@ -105,19 +105,19 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 			name:       "labels to be selected by",
 			className:  "prometheus",
 			parameters: `{"podMonitorLabels":{"release":"kps","team":"dba"}}`,
-			want:       &metav1.Condition{Status: metav1.ConditionTrue, Reason: string(monitoringv1alpha1.ReasonReady), Message: "PodMonitors are labelled release=kps,team=dba"},
+			want:       &metav1.Condition{Status: metav1.ConditionTrue, Reason: string(monitoringv1.ReasonReady), Message: "PodMonitors are labelled release=kps,team=dba"},
 		},
 		{
 			name:      "no parameters",
 			className: "prometheus",
-			want:      &metav1.Condition{Status: metav1.ConditionTrue, Reason: string(monitoringv1alpha1.ReasonReady), Message: "PodMonitors are labelled {}"},
+			want:      &metav1.Condition{Status: metav1.ConditionTrue, Reason: string(monitoringv1.ReasonReady), Message: "PodMonitors are labelled {}"},
 		},
 		{
 			name:       "parameters that cannot be rendered",
 			className:  "prometheus",
 			parameters: `{"interval":"often"}`,
 			want: &metav1.Condition{
-				Status: metav1.ConditionFalse, Reason: string(monitoringv1alpha1.ReasonReadyInvalidParameters),
+				Status: metav1.ConditionFalse, Reason: string(monitoringv1.ReasonReadyInvalidParameters),
 				Message: `interval "often" is not a Prometheus duration such as 30s or 1m`,
 			},
 		},
@@ -144,9 +144,9 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 			_, err := r.Reconcile(ctx, ctrl.Request{NamespacedName: client.ObjectKey{Namespace: testNamespace, Name: "prom"}})
 			require.NoError(t, err)
 
-			dst := &monitoringv1alpha1.MonitoringDestination{}
+			dst := &monitoringv1.MonitoringDestination{}
 			require.NoError(t, c.Get(ctx, client.ObjectKey{Namespace: testNamespace, Name: "prom"}, dst))
-			got := meta.FindStatusCondition(dst.Status.Conditions, monitoringv1alpha1.MonitoringDestinationConditionReady)
+			got := meta.FindStatusCondition(dst.Status.Conditions, monitoringv1.MonitoringDestinationConditionReady)
 			if tt.want == nil {
 				assert.Nil(t, got)
 				return
@@ -163,13 +163,13 @@ func TestDestinationReconcilerReportsReady(t *testing.T) {
 func TestSourcesChanged(t *testing.T) {
 	t.Parallel()
 
-	withPhase := func(in *corev1alpha1.Instance, phase string) *corev1alpha1.Instance {
-		in.Status.Phase = corev1alpha1.InstancePhase(phase)
+	withPhase := func(in *oecorev1.Instance, phase string) *oecorev1.Instance {
+		in.Status.Phase = oecorev1.InstancePhase(phase)
 		return in
 	}
 	tests := []struct {
 		name     string
-		old, new *corev1alpha1.Instance
+		old, new *oecorev1.Instance
 		want     bool
 	}{
 		{
@@ -192,7 +192,7 @@ func TestSourcesChanged(t *testing.T) {
 		},
 		{
 			name: "sources first published",
-			old:  &corev1alpha1.Instance{},
+			old:  &oecorev1.Instance{},
 			new:  testInstance(),
 			want: true,
 		},
@@ -211,31 +211,31 @@ func TestBindingWatchesEnqueueOnlyServedBindings(t *testing.T) {
 	t.Parallel()
 	in := testInstance()
 	in.UID = "orders-uid"
-	binding := func(name string, mutate func(*monitoringv1alpha1.MonitoringBinding)) client.Object {
+	binding := func(name string, mutate func(*monitoringv1.MonitoringBinding)) client.Object {
 		b := testBinding()
 		b.Name, b.UID = name, types.UID(name)
 		b.Labels = monitoring.BindingLabels("orders", name, "prom", "prometheus")
 		b.OwnerReferences = []metav1.OwnerReference{{
-			APIVersion: corev1alpha1.GroupVersion.String(), Kind: "Instance", Name: in.Name, UID: in.UID, Controller: new(true),
+			APIVersion: oecorev1.GroupVersion.String(), Kind: "Instance", Name: in.Name, UID: in.UID, Controller: new(true),
 		}}
 		mutate(b)
 		return b
 	}
 	c := newFakeClient(t, nil,
 		testClass(),
-		binding("served", func(*monitoringv1alpha1.MonitoringBinding) {}),
-		binding("provider-managed", func(b *monitoringv1alpha1.MonitoringBinding) {
-			b.Spec.ExecutionMode = corev1alpha1.MonitoringExecutionModeProviderManaged
+		binding("served", func(*monitoringv1.MonitoringBinding) {}),
+		binding("provider-managed", func(b *monitoringv1.MonitoringBinding) {
+			b.Spec.ExecutionMode = oecorev1.MonitoringExecutionModeProviderManaged
 		}),
-		binding("mode-unresolved", func(b *monitoringv1alpha1.MonitoringBinding) { b.Spec.ExecutionMode = "" }),
-		binding("other-class", func(b *monitoringv1alpha1.MonitoringBinding) {
+		binding("mode-unresolved", func(b *monitoringv1.MonitoringBinding) { b.Spec.ExecutionMode = "" }),
+		binding("other-class", func(b *monitoringv1.MonitoringBinding) {
 			b.Spec.ClassRef.Name = "victoriametrics"
-			b.Labels[monitoringv1alpha1.BindingClassLabel] = "victoriametrics"
+			b.Labels[monitoringv1.BindingClassLabel] = "victoriametrics"
 		}),
-		binding("not-controlled", func(b *monitoringv1alpha1.MonitoringBinding) { b.OwnerReferences = nil }),
-		binding("other-destination", func(b *monitoringv1alpha1.MonitoringBinding) {
+		binding("not-controlled", func(b *monitoringv1.MonitoringBinding) { b.OwnerReferences = nil }),
+		binding("other-destination", func(b *monitoringv1.MonitoringBinding) {
 			b.Spec.DestinationRef.Name = "other"
-			b.Labels[monitoringv1alpha1.BindingDestinationLabel] = "other"
+			b.Labels[monitoringv1.BindingDestinationLabel] = "other"
 		}),
 	)
 	r := &bindingReconciler{client: c, cc: testController(c)}

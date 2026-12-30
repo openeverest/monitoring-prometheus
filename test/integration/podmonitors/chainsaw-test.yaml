@@ -18,7 +18,7 @@ spec:
     - script:
         content: kubectl get monitoringclass,provider -o yaml
     - podLogs:
-        namespace: everest-system
+        namespace: openeverest-system
         selector: app.kubernetes.io/name=monitoring-prometheus
         tail: 100
   steps:
@@ -71,7 +71,7 @@ spec:
       try:
         - delete:
             ref:
-              apiVersion: monitoring.openeverest.io/v1alpha1
+              apiVersion: monitoring.openeverest.io/v1
               kind: MonitoringBinding
               name: orders-prometheus-26264916
         - error:
