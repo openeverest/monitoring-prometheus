@@ -108,7 +108,7 @@ jobs:
           \`\`\`bash
           helm install monitoring-prometheus \\
             oci://${REGISTRY}/${{ github.repository_owner }}/charts/monitoring-prometheus \\
-            --version ${VERSION} -n everest-system
+            --version ${VERSION} -n openeverest-system
           \`\`\`
           EOF
 

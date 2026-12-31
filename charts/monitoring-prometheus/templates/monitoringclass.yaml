@@ -1,5 +1,5 @@
 {{- if .Values.class.create -}}
-apiVersion: monitoring.openeverest.io/v1alpha1
+apiVersion: monitoring.openeverest.io/v1
 kind: MonitoringClass
 metadata:
   name: {{ .Values.class.name }}
@@ -13,7 +13,7 @@ spec:
   description: Creates one Prometheus Operator PodMonitor per component of every Instance sending metrics to a destination of this class.
   extensionManaged:
     requires:
-      metrics: true
+      metrics: {}
   authModes:
     - name: Anonymous
   destinationParametersSchema:
